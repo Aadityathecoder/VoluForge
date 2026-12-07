@@ -35,3 +35,7 @@ Run `npm run dev`, sign in as a student and open `http://127.0.0.1:3000/opportun
 | M5 | Apply filters that match nothing. | "Nothing matches" message with a reset link. Count shows 0 opportunities. | US3 scenario 1 |
 | M6 | Load-failure state. | Not reproducible by hand without changing code: if Supabase is unreachable, `middleware.ts` cannot confirm the session and redirects to `/login` before the list loads. The failed state (error message, **Try again** link that keeps the filters, no count and no "Nothing matches") is covered by the `discoveryView` and `discoveryHref` unit tests instead. Record "covered by unit tests" in the evidence file. | US3 scenarios 2–3, SC-003 |
 | M7 | Open `/opportunities?mode=online&q=%20`. | The page loads with no active filters and the full list. | Edge cases, FR-009 |
+
+## Visibility (SC-005)
+
+This feature does not change which opportunities a student may see. That is enforced by the RLS policy `vf_opportunities_select` in `database/migrations/202609280001_voluforge_native.sql` and by the `status = 'published'` and `ends_at` checks in `opportunities()` in `lib/data.ts`. The unit tests prove the new filters only ever return items from the list they were given, so they cannot add a hidden opportunity.
