@@ -36,6 +36,7 @@ All Technical Context items were known from the repository, so there were no ope
 
 - **Decision**: Build cause and skill choices from the loaded rows, remove case-insensitive duplicates (keeping the first spelling seen), sort them with `localeCompare`, and add the student's current choice if it is missing.
 - **Rationale**: FR-005 and the clarification about stale values. Without adding the current value, a `<select>` would silently show "All skills" while the filter is still applied.
+- **Added during implementation**: `filterChoices` also returns `selected`, the option that matches the current choice ignoring case. A shared link such as `?skill=tutoring` filters correctly, but the option is spelled "Tutoring", so without this the `<select>` would again show "All skills".
 
 ## 7. Unit test runner
 

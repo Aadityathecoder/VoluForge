@@ -43,6 +43,16 @@ One entry per active filter, used to render the remove links.
 | `value` | string | Display value. For mode: "Remote" or "In person" |
 | `removeHref` | string | Same-site link to `/opportunities` with every other active filter kept and this one removed |
 
+## Filter choices (new, in memory)
+
+Returned by `filterChoices` for the form.
+
+| Field | Meaning |
+| --- | --- |
+| `causes` | Distinct causes from the loaded rows plus the current `DiscoveryFilters.cause`, sorted |
+| `skills` | Distinct skills from the loaded rows plus the current `DiscoveryFilters.skill`, sorted |
+| `selected.cause`, `selected.skill` | The option that matches the current choice ignoring case, so the form shows it as selected. Empty when no filter is set |
+
 ## DiscoveryView (new, in memory)
 
 The page state computed from the load result and the filters, so the page only renders it.
