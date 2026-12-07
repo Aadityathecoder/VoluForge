@@ -1,8 +1,26 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { discoveryHref, parseDiscoveryFilters, type DiscoveryFilters } from '../../lib/opportunityFilters.ts'
+import {
+  discoveryHref,
+  filterChoices,
+  filterOpportunities,
+  parseDiscoveryFilters,
+  type DiscoveryFilters,
+  type Searchable,
+} from '../../lib/opportunityFilters.ts'
 
 const none: DiscoveryFilters = { q: '', cause: '', skill: '', mode: '' }
+
+type Row = Searchable & { id: string }
+const row = (id: string, fields: Omit<Row, 'id'>): Row => ({ id, ...fields })
+const rows: Row[] = [
+  row('a', { title: 'Reading buddies', organization: 'Eastside Library', description: 'Read picture books with kids.', location: 'Eastside', category: 'Education', skills: ['Tutoring', 'Reading'], remote: false }),
+  row('b', { title: 'Online homework help', organization: 'Learn Together', description: 'Help middle schoolers with math over video.', location: '', category: 'Education', skills: ['Tutoring', 'Math'], remote: true }),
+  row('c', { title: 'Food pantry shift', organization: 'City Food Bank', description: 'Sort and pack donations.', location: 'Downtown', category: 'Food security', skills: ['Organizing'], remote: false }),
+  row('d', { title: 'Design a flyer', organization: 'City Food Bank', description: 'Create a flyer for the winter drive.', location: '', category: 'Food security', skills: ['Graphic design'], remote: true }),
+  row('e', { title: 'Park cleanup', organization: 'Green Streets', description: 'Pick up litter in the park.', location: 'Riverside Park', category: 'Environment', skills: [], remote: false }),
+]
+const ids = (filters: Partial<DiscoveryFilters>) => filterOpportunities(rows, { ...none, ...filters }).map(r => r.id)
 
 describe('parseDiscoveryFilters', () => {
   test('returns no filters when nothing is given', () => {
@@ -64,5 +82,99 @@ describe('discoveryHref', () => {
     const href = discoveryHref({ ...none, q: '//evil.example/', skill: 'https://evil.example' })
     assert.ok(href.startsWith('/opportunities?'))
     assert.equal(new URL(href, 'https://voluforge.test').origin, 'https://voluforge.test')
+  })
+})
+
+describe('filterOpportunities', () => {
+  test('returns every row, in order, with no filters', () => {
+    assert.deepEqual(ids({}), ['a', 'b', 'c', 'd', 'e'])
+  })
+
+  test('filters by each kind on its own', () => {
+    assert.deepEqual(ids({ skill: 'Tutoring' }), ['a', 'b'])
+    assert.deepEqual(ids({ cause: 'Food security' }), ['c', 'd'])
+    assert.deepEqual(ids({ mode: 'remote' }), ['b', 'd'])
+    assert.deepEqual(ids({ mode: 'in-person' }), ['a', 'c', 'e'])
+    assert.deepEqual(ids({ q: 'litter' }), ['e'])
+  })
+
+  test('matches the keyword against title, organization, description, location, cause and skills', () => {
+    assert.deepEqual(ids({ q: 'pantry' }), ['c'])
+    assert.deepEqual(ids({ q: 'learn together' }), ['b'])
+    assert.deepEqual(ids({ q: 'downtown' }), ['c'])
+    assert.deepEqual(ids({ q: 'environment' }), ['e'])
+    assert.deepEqual(ids({ q: 'graphic' }), ['d'])
+  })
+
+  test('ignores letter case', () => {
+    assert.deepEqual(ids({ q: 'FOOD BANK' }), ['c', 'd'])
+    assert.deepEqual(ids({ skill: 'tutoring' }), ['a', 'b'])
+    assert.deepEqual(ids({ cause: 'FOOD SECURITY' }), ['c', 'd'])
+  })
+
+  test('matches cause and skill as whole values only', () => {
+    assert.deepEqual(ids({ skill: 'Tutor' }), [])
+    assert.deepEqual(ids({ cause: 'Food' }), [])
+  })
+
+  test('never matches a skill filter for an opportunity with no skills', () => {
+    assert.deepEqual(ids({ skill: 'Organizing' }), ['c'])
+    assert.ok(ids({ mode: 'in-person' }).includes('e'))
+  })
+
+  test('combines every pair of filter kinds', () => {
+    assert.deepEqual(ids({ cause: 'Education', skill: 'Math' }), ['b'])
+    assert.deepEqual(ids({ cause: 'Education', mode: 'remote' }), ['b'])
+    assert.deepEqual(ids({ cause: 'Food security', q: 'flyer' }), ['d'])
+    assert.deepEqual(ids({ skill: 'Tutoring', mode: 'in-person' }), ['a'])
+    assert.deepEqual(ids({ skill: 'Tutoring', q: 'math' }), ['b'])
+    assert.deepEqual(ids({ mode: 'remote', q: 'city' }), ['d'])
+  })
+
+  test('combines all four filters', () => {
+    assert.deepEqual(ids({ q: 'help', cause: 'Education', skill: 'Tutoring', mode: 'remote' }), ['b'])
+    assert.deepEqual(ids({ q: 'help', cause: 'Education', skill: 'Tutoring', mode: 'in-person' }), [])
+  })
+
+  test('only ever returns items from the list it was given', () => {
+    const cases: Partial<DiscoveryFilters>[] = [{}, { q: 'a' }, { mode: 'remote' }, { cause: 'Education', skill: 'Tutoring' }, { q: 'zzz' }]
+    for (const filters of cases) {
+      const result = filterOpportunities(rows, { ...none, ...filters })
+      assert.ok(result.every(r => rows.includes(r)))
+      assert.ok(result.length <= rows.length)
+    }
+  })
+})
+
+describe('filterChoices', () => {
+  test('lists causes and skills from the rows in alphabetical order', () => {
+    assert.deepEqual(filterChoices(rows, none), {
+      causes: ['Education', 'Environment', 'Food security'],
+      skills: ['Graphic design', 'Math', 'Organizing', 'Reading', 'Tutoring'],
+      selected: { cause: '', skill: '' },
+    })
+  })
+
+  test('removes duplicates that differ only in letter case or spaces, keeping the first spelling', () => {
+    const extra = row('f', { title: 'Story time', organization: 'Eastside Library', description: 'Read aloud to toddlers.', location: 'Eastside', category: ' education', skills: ['tutoring', 'Math '], remote: false })
+    const { causes, skills } = filterChoices([...rows, extra], none)
+    assert.deepEqual(causes, ['Education', 'Environment', 'Food security'])
+    assert.deepEqual(skills, ['Graphic design', 'Math', 'Organizing', 'Reading', 'Tutoring'])
+  })
+
+  test('keeps the current cause and skill even when no row lists them', () => {
+    const { causes, skills } = filterChoices(rows, { ...none, cause: 'Animals', skill: 'Welding' })
+    assert.deepEqual(causes, ['Animals', 'Education', 'Environment', 'Food security'])
+    assert.deepEqual(skills, ['Graphic design', 'Math', 'Organizing', 'Reading', 'Tutoring', 'Welding'])
+  })
+
+  test('does not repeat a current choice that a row already lists, and selects the listed spelling', () => {
+    const choices = filterChoices(rows, { ...none, cause: 'food security', skill: 'tutoring' })
+    assert.deepEqual(choices.skills, ['Graphic design', 'Math', 'Organizing', 'Reading', 'Tutoring'])
+    assert.deepEqual(choices.selected, { cause: 'Food security', skill: 'Tutoring' })
+  })
+
+  test('returns empty lists when there are no rows and no choices', () => {
+    assert.deepEqual(filterChoices([], none), { causes: [], skills: [], selected: { cause: '', skill: '' } })
   })
 })

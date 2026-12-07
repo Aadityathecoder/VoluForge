@@ -1,6 +1,10 @@
+import type { Opportunity } from './data'
+
 export type Mode = 'remote' | 'in-person'
 export type DiscoveryFilters = { q: string; cause: string; skill: string; mode: Mode | '' }
 export type QueryParams = Record<string, string | string[] | undefined>
+/** The opportunity fields that discovery reads. */
+export type Searchable = Pick<Opportunity, 'title' | 'organization' | 'description' | 'location' | 'category' | 'skills' | 'remote'>
 
 const KEYWORD_MAX = 100
 const VALUE_MAX = 200
@@ -32,4 +36,38 @@ export function discoveryHref(filters: DiscoveryFilters): string {
   for (const key of ORDER) if (filters[key]) query.set(key, filters[key])
   const search = query.toString()
   return search ? `/opportunities?${search}` : '/opportunities'
+}
+
+/** Comparison form for causes and skills: case and surrounding spaces do not matter. */
+const norm = (value: string) => value.trim().toLowerCase()
+
+/**
+ * Keeps the opportunities that match every active filter, in their original order.
+ * It only removes items, so it can never show an opportunity that RLS and opportunities() did not already allow.
+ */
+export function filterOpportunities<T extends Searchable>(rows: T[], filters: DiscoveryFilters): T[] {
+  const needle = filters.q.toLowerCase(), cause = norm(filters.cause), skill = norm(filters.skill)
+  return rows.filter(o =>
+    (!needle || [o.title, o.organization, o.description, o.location, o.category, ...o.skills].join('\n').toLowerCase().includes(needle))
+    && (!cause || norm(o.category) === cause)
+    && (!skill || o.skills.some(s => norm(s) === skill))
+    && (!filters.mode || o.remote === (filters.mode === 'remote')))
+}
+
+function uniqueSorted(values: string[]): string[] {
+  const seen = new Map<string, string>()
+  for (const value of values) if (value.trim() && !seen.has(norm(value))) seen.set(norm(value), value.trim())
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'en'))
+}
+
+/**
+ * Cause and skill options for the filter form. The current choice is always offered, so a filter that no open
+ * opportunity lists today stays visible instead of the select silently falling back to "All".
+ */
+export function filterChoices(rows: Searchable[], filters: DiscoveryFilters) {
+  // The current choice goes last so a listed spelling ("Tutoring") wins over a typed one ("tutoring").
+  const causes = uniqueSorted([...rows.map(o => o.category), filters.cause])
+  const skills = uniqueSorted([...rows.flatMap(o => o.skills), filters.skill])
+  const pick = (options: string[], value: string) => options.find(option => norm(option) === norm(value)) ?? ''
+  return { causes, skills, selected: { cause: pick(causes, filters.cause), skill: pick(skills, filters.skill) } }
 }

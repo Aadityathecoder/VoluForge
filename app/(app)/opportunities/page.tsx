@@ -3,24 +3,28 @@ import Link from 'next/link'
 import { requireViewer } from '@/lib/viewer'
 import { opportunities } from '@/lib/data'
 import { fmtDate, fmtTime, plural } from '@/lib/format'
+import { filterChoices, filterOpportunities, parseDiscoveryFilters, type QueryParams } from '@/lib/opportunityFilters'
 
 export const metadata: Metadata = { title: 'Volunteer opportunities' }
-export default async function Opportunities({ searchParams }: { searchParams: Promise<{ q?: string; cause?: string }> }) {
+export default async function Opportunities({ searchParams }: { searchParams: Promise<QueryParams> }) {
   await requireViewer('student')
-  const { q = '', cause = '' } = await searchParams
+  const filters = parseDiscoveryFilters(await searchParams)
   const { rows } = await opportunities()
-  const causes = [...new Set(rows.map(o => o.category))].sort()
-  const needle = q.trim().toLowerCase()
-  const list = rows.filter(o => (!cause || o.category === cause) && (!needle || `${o.title} ${o.organization} ${o.description} ${o.location}`.toLowerCase().includes(needle)))
+  const { causes, skills, selected } = filterChoices(rows, filters)
+  const list = filterOpportunities(rows, filters)
   return (
     <div>
       <h1 className="h-page">Volunteer opportunities</h1>
       <p className="mt-2 text-ink/70">One-off shifts and projects from verified community organizations.</p>
-      <form className="mt-8 flex flex-col gap-3 sm:flex-row" role="search">
+      <form className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_11rem_10rem_auto]" role="search">
         <label htmlFor="q" className="sr-only">Search</label>
-        <input id="q" name="q" defaultValue={q} placeholder="Search by title, organization or place" className="field sm:max-w-md" />
+        <input id="q" name="q" defaultValue={filters.q} maxLength={100} placeholder="Search by title, organization, place or skill" className="field sm:col-span-2 lg:col-span-1" />
         <label htmlFor="cause" className="sr-only">Cause</label>
-        <select id="cause" name="cause" defaultValue={cause} className="field sm:w-52"><option value="">All causes</option>{causes.map(c => <option key={c}>{c}</option>)}</select>
+        <select id="cause" name="cause" defaultValue={selected.cause} className="field"><option value="">All causes</option>{causes.map(c => <option key={c}>{c}</option>)}</select>
+        <label htmlFor="skill" className="sr-only">Skill</label>
+        <select id="skill" name="skill" defaultValue={selected.skill} className="field"><option value="">All skills</option>{skills.map(s => <option key={s}>{s}</option>)}</select>
+        <label htmlFor="mode" className="sr-only">Remote or in person</label>
+        <select id="mode" name="mode" defaultValue={filters.mode} className="field"><option value="">Remote and in person</option><option value="remote">Remote</option><option value="in-person">In person</option></select>
         <button className="btn-primary">Search</button>
       </form>
       <p className="mt-6 text-sm text-muted">{plural(list.length, 'opportunity', 'opportunities')}</p>
