@@ -26,7 +26,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
         <select id="cause" name="cause" defaultValue={selected.cause} className="field"><option value="">All causes</option>{causes.map(c => <option key={c}>{c}</option>)}</select>
         <label htmlFor="skill" className="sr-only">Skill</label>
         <select id="skill" name="skill" defaultValue={selected.skill} className="field"><option value="">All skills</option>{skills.map(s => <option key={s}>{s}</option>)}</select>
-        <label htmlFor="mode" className="sr-only">Remote or in person</label>
+        <label htmlFor="mode" className="sr-only">Mode</label>
         <select id="mode" name="mode" defaultValue={filters.mode} className="field"><option value="">Remote and in person</option><option value="remote">Remote</option><option value="in-person">In person</option></select>
         <button className="btn-primary">Search</button>
       </form>
