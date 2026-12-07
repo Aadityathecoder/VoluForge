@@ -33,12 +33,14 @@ Run on 2026-12-06 with Node.js 24.22 on macOS.
 
 Run with `npm run dev`, signed in as a student, at `http://127.0.0.1:3000/opportunities`.
 
+**Status (2026-12-06): not run.** A student sign-in was not available during implementation, and the author chose to skip these checks for now. They are not marked as passed. The behavior behind each one is covered by the unit tests listed above. Run them before merging and replace "Not run" with the observed result.
+
 | # | Check | Result |
 | --- | --- | --- |
-| M1 | Skill + Remote filter, count matches list | Pending |
-| M2 | Remove one filter keeps the others | Pending |
-| M3 | Reset all | Pending |
-| M4 | Reload and reopen the same URL | Pending |
-| M5 | Filters that match nothing | Pending |
+| M1 | Skill + Remote filter, count matches list | Not run |
+| M2 | Remove one filter keeps the others | Not run |
+| M3 | Reset all | Not run |
+| M4 | Reload and reopen the same URL | Not run |
+| M5 | Filters that match nothing | Not run |
 | M6 | Load-failure state | Covered by unit tests. Cannot be reproduced by hand (see quickstart.md). |
-| M7 | `/opportunities?mode=online&q=%20` shows no active filters | Pending |
+| M7 | `/opportunities?mode=online&q=%20` shows no active filters | Not run |

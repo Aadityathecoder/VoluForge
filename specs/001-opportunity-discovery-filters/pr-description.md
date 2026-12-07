@@ -17,7 +17,7 @@ F04 in `docs/mvp.md` requires skill and participation-mode filters, visible acti
 
 - `npm test`: 34 of 34 unit tests pass with no Supabase project.
 - `npm run build`: passes, including the type check of `tests/unit/`.
-- Manual checks M1–M7 from `specs/001-opportunity-discovery-filters/quickstart.md`, recorded in `docs/evidence/opportunity-discovery-filters/README.md`.
+- Manual checks M1–M7 from `specs/001-opportunity-discovery-filters/quickstart.md` have **not been run yet** (no student sign-in was available). Their status is recorded as "Not run" in `docs/evidence/opportunity-discovery-filters/README.md` and must be completed before merge.
 
 ## Constitution review
 

@@ -118,7 +118,7 @@ Single Next.js project at the repository root: pages in `app/`, helpers in `lib/
 - [X] T019 [P] Update F04 in `docs/features.md` with the website implementation status and the recorded Expo app gap
 - [X] T020 [P] Document `npm test` and its Node.js 22.18 or later requirement in `README.md`
 - [X] T021 Run `npm test` and `npm run build` and confirm both pass (`npm run lint` is a recorded exception in plan.md)
-- [ ] T022 Run the manual checks M1–M7 from quickstart.md and record the results in `docs/evidence/opportunity-discovery-filters/README.md`
+- [ ] T022 Run the manual checks M1–M7 from quickstart.md and record the results in `docs/evidence/opportunity-discovery-filters/README.md` (not run yet: no student sign-in was available on 2026-12-06; see the evidence file)
 - [X] T023 Review the full diff against the constitution, especially Principle IV (no new data, generic errors, same-site links only), and confirm the Expo app gap is recorded in `specs/001-opportunity-discovery-filters/spec.md`
 - [X] T024 Write the pull request description in `specs/001-opportunity-discovery-filters/pr-description.md`: what changed, why, how it was tested, and the recorded `npm run lint` exception with its follow-up issue (constitution Governance, Compliance)
 
