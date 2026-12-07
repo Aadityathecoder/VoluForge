@@ -20,7 +20,7 @@ Technical approach: move all filter rules into one pure, framework-free helper m
 
 **Storage**: No change. Reads the existing `vf_opportunities`, `vf_organizations` and `vf_available_spots()` data through `opportunities()` in `lib/data.ts`. Filters are not stored.
 
-**Testing**: New `npm test` script running `node --test` over `tests/unit/*.test.ts`. The tests import the pure helper directly and need no Supabase project, as Principle III requires for website helpers. Page wiring is verified by `npm run build` (type check) and a recorded manual check in `docs/evidence/opportunity-discovery-filters/`.
+**Testing**: New `npm test` script running `node --test` over `tests/unit/*.test.ts` (see research.md §7 for the one warning flag it uses). The tests import the pure helper directly and need no Supabase project, as Principle III requires for website helpers. Page wiring is verified by `npm run build` (type check) and a recorded manual check in `docs/evidence/opportunity-discovery-filters/`.
 
 **Target Platform**: The website (desktop and mobile browsers), deployed on Vercel.
 

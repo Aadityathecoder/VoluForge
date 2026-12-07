@@ -39,7 +39,7 @@ All Technical Context items were known from the repository, so there were no ope
 
 ## 7. Unit test runner
 
-- **Decision**: Node's built-in `node:test` and `node:assert/strict`, running `.ts` files directly through Node's native type stripping (Node.js 22.18 or later). Add `"test": "node --test tests/unit/*.test.ts"` to `package.json`.
+- **Decision**: Node's built-in `node:test` and `node:assert/strict`, running `.ts` files directly through Node's native type stripping (Node.js 22.18 or later). Add `"test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/unit/*.test.ts"` to `package.json`. The flag hides only the notice Node prints when it detects that a `.ts` file is an ES module in a package without `"type": "module"`. Setting that type for the whole website would change how `next.config.js` and `postcss.config.js` load, so it is out of scope.
 - **Rationale**: The constitution requires unit tests for website helpers and asks that new dependencies be avoided when the platform already covers the need (Principle V). Node already ships a test runner and TypeScript type stripping. The approach was tested locally on Node 24.22.
 - **Alternatives considered**: Vitest or Jest (new dev dependencies and configuration). `tsx`, which `mobile/` uses (a new website dev dependency that Node now makes unnecessary).
 - **Type checking the tests**: Add `tests/unit/**/*.ts` to `tsconfig.json` `include` and turn on `allowImportingTsExtensions` (allowed because `noEmit` is already `true`). The test file must import `../../lib/opportunityFilters.ts` with its extension for Node, and this option lets `next build` type-check that import too.

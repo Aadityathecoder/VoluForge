@@ -29,7 +29,7 @@ Single Next.js project at the repository root: pages in `app/`, helpers in `lib/
 
 **Purpose**: Make website unit tests runnable and type-checked without adding a dependency (research.md §7).
 
-- [ ] T001 [P] Add a `"test": "node --test tests/unit/*.test.ts"` script to `package.json`
+- [ ] T001 [P] Add a `"test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/unit/*.test.ts"` script to `package.json` (research.md §7)
 - [ ] T002 [P] Turn on `"allowImportingTsExtensions": true` and add `"tests/unit/**/*.ts"` to `include` in `tsconfig.json`
 
 ---
