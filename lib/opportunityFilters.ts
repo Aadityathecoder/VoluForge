@@ -38,6 +38,21 @@ export function discoveryHref(filters: DiscoveryFilters): string {
   return search ? `/opportunities?${search}` : '/opportunities'
 }
 
+export type ActiveFilter = { key: keyof DiscoveryFilters; label: string; value: string; removeHref: string }
+
+const LABELS: Record<keyof DiscoveryFilters, string> = { q: 'Keyword', cause: 'Cause', skill: 'Skill', mode: 'Mode' }
+const MODE_LABELS: Record<Mode, string> = { remote: 'Remote', 'in-person': 'In person' }
+
+/** One entry per active filter, each with a link that keeps every other filter. */
+export function activeFilters(filters: DiscoveryFilters): ActiveFilter[] {
+  return ORDER.filter(key => filters[key]).map(key => ({
+    key,
+    label: LABELS[key],
+    value: key === 'mode' && filters.mode ? MODE_LABELS[filters.mode] : filters[key],
+    removeHref: discoveryHref({ ...filters, [key]: '' }),
+  }))
+}
+
 /** Comparison form for causes and skills: case and surrounding spaces do not matter. */
 const norm = (value: string) => value.trim().toLowerCase()
 

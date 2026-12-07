@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { X } from 'lucide-react'
 import { requireViewer } from '@/lib/viewer'
 import { opportunities } from '@/lib/data'
 import { fmtDate, fmtTime, plural } from '@/lib/format'
-import { filterChoices, filterOpportunities, parseDiscoveryFilters, type QueryParams } from '@/lib/opportunityFilters'
+import { activeFilters, filterChoices, filterOpportunities, parseDiscoveryFilters, type QueryParams } from '@/lib/opportunityFilters'
 
 export const metadata: Metadata = { title: 'Volunteer opportunities' }
 export default async function Opportunities({ searchParams }: { searchParams: Promise<QueryParams> }) {
@@ -12,6 +13,7 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
   const { rows } = await opportunities()
   const { causes, skills, selected } = filterChoices(rows, filters)
   const list = filterOpportunities(rows, filters)
+  const active = activeFilters(filters)
   return (
     <div>
       <h1 className="h-page">Volunteer opportunities</h1>
@@ -27,6 +29,20 @@ export default async function Opportunities({ searchParams }: { searchParams: Pr
         <select id="mode" name="mode" defaultValue={filters.mode} className="field"><option value="">Remote and in person</option><option value="remote">Remote</option><option value="in-person">In person</option></select>
         <button className="btn-primary">Search</button>
       </form>
+      {active.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <ul aria-label="Active filters" className="flex flex-wrap gap-2">
+            {active.map(f => (
+              <li key={f.key}>
+                <Link href={f.removeHref} aria-label={`Remove ${f.label} filter: ${f.value}`} className="tag gap-1.5 bg-soft py-1.5 text-ink hover:bg-line">
+                  {f.label}: {f.value}<X aria-hidden className="h-3.5 w-3.5" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link href="/opportunities" className="link text-sm">Reset all</Link>
+        </div>
+      )}
       <p className="mt-6 text-sm text-muted">{plural(list.length, 'opportunity', 'opportunities')}</p>
       {list.length ? (
         <ul className="mt-3 divide-y divide-line border-y border-line">

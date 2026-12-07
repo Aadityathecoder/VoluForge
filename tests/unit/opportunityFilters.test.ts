@@ -1,6 +1,7 @@
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  activeFilters,
   discoveryHref,
   filterChoices,
   filterOpportunities,
@@ -176,5 +177,30 @@ describe('filterChoices', () => {
 
   test('returns empty lists when there are no rows and no choices', () => {
     assert.deepEqual(filterChoices([], none), { causes: [], skills: [], selected: { cause: '', skill: '' } })
+  })
+})
+
+describe('activeFilters', () => {
+  test('is empty when no filter is active', () => {
+    assert.deepEqual(activeFilters(none), [])
+  })
+
+  test('lists every active filter with its label, value and a link that removes only that filter', () => {
+    assert.deepEqual(activeFilters({ q: 'help', cause: 'Education', skill: 'Tutoring', mode: 'remote' }), [
+      { key: 'q', label: 'Keyword', value: 'help', removeHref: '/opportunities?cause=Education&skill=Tutoring&mode=remote' },
+      { key: 'cause', label: 'Cause', value: 'Education', removeHref: '/opportunities?q=help&skill=Tutoring&mode=remote' },
+      { key: 'skill', label: 'Skill', value: 'Tutoring', removeHref: '/opportunities?q=help&cause=Education&mode=remote' },
+      { key: 'mode', label: 'Mode', value: 'Remote', removeHref: '/opportunities?q=help&cause=Education&skill=Tutoring' },
+    ])
+  })
+
+  test('shows the in-person mode in words', () => {
+    assert.deepEqual(activeFilters({ ...none, mode: 'in-person' }), [
+      { key: 'mode', label: 'Mode', value: 'In person', removeHref: '/opportunities' },
+    ])
+  })
+
+  test('removing the last filter links to the unfiltered list', () => {
+    assert.equal(activeFilters({ ...none, skill: 'Math' })[0].removeHref, '/opportunities')
   })
 })
