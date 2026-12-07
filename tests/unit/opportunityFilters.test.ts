@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   activeFilters,
   discoveryHref,
+  discoveryView,
   filterChoices,
   filterOpportunities,
   parseDiscoveryFilters,
@@ -202,5 +203,32 @@ describe('activeFilters', () => {
 
   test('removing the last filter links to the unfiltered list', () => {
     assert.equal(activeFilters({ ...none, skill: 'Math' })[0].removeHref, '/opportunities')
+  })
+})
+
+describe('discoveryView', () => {
+  test('reports a failed load even when some rows came back, and carries no list', () => {
+    assert.deepEqual(discoveryView(rows, true, none), { state: 'failed' })
+    assert.deepEqual(discoveryView([], true, { ...none, skill: 'Tutoring' }), { state: 'failed' })
+  })
+
+  test('is empty when the filters match nothing', () => {
+    assert.deepEqual(discoveryView(rows, false, { ...none, skill: 'Welding' }), { state: 'empty', list: [] })
+  })
+
+  test('is empty when there are no open opportunities at all', () => {
+    assert.deepEqual(discoveryView([], false, none), { state: 'empty', list: [] })
+  })
+
+  test('returns the filtered list when something matches', () => {
+    const view = discoveryView(rows, false, { ...none, cause: 'Education', mode: 'remote' })
+    assert.equal(view.state, 'results')
+    assert.deepEqual(view.state === 'results' ? view.list.map(r => r.id) : [], ['b'])
+  })
+
+  test('keeps the filters for the retry link after a failed load', () => {
+    const filters: DiscoveryFilters = { q: 'help', cause: '', skill: 'Tutoring', mode: 'remote' }
+    assert.equal(discoveryView(rows, true, filters).state, 'failed')
+    assert.equal(discoveryHref(filters), '/opportunities?q=help&skill=Tutoring&mode=remote')
   })
 })

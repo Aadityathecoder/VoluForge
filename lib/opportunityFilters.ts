@@ -38,6 +38,18 @@ export function discoveryHref(filters: DiscoveryFilters): string {
   return search ? `/opportunities?${search}` : '/opportunities'
 }
 
+export type DiscoveryView<T> = { state: 'failed' } | { state: 'empty' | 'results'; list: T[] }
+
+/**
+ * Decides what the list page shows. A failed load must never look like "nothing matches",
+ * which would tell a student there is no service for them when the problem is temporary.
+ */
+export function discoveryView<T extends Searchable>(rows: T[], failed: boolean, filters: DiscoveryFilters): DiscoveryView<T> {
+  if (failed) return { state: 'failed' }
+  const list = filterOpportunities(rows, filters)
+  return { state: list.length ? 'results' : 'empty', list }
+}
+
 export type ActiveFilter = { key: keyof DiscoveryFilters; label: string; value: string; removeHref: string }
 
 const LABELS: Record<keyof DiscoveryFilters, string> = { q: 'Keyword', cause: 'Cause', skill: 'Skill', mode: 'Mode' }
