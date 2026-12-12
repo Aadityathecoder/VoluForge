@@ -1,5 +1,7 @@
 # Complete opportunity discovery filters on the website (F04)
 
+Spec: [specs/001-opportunity-discovery-filters/spec.md](https://github.com/Aadityathecoder/VoluForge/blob/feat/opportunity-discovery-filters/specs/001-opportunity-discovery-filters/spec.md)
+
 ## What changed
 
 - Students on `/opportunities` can filter by keyword, cause, **skill** and **remote or in-person** mode. Filters combine, and the keyword also searches an opportunity's cause and skills.
@@ -18,6 +20,7 @@ F04 in `docs/mvp.md` requires skill and participation-mode filters, visible acti
 - `npm test`: 34 of 34 unit tests pass with no Supabase project.
 - `npm run build`: passes, including the type check of `tests/unit/`.
 - Manual checks M1–M7 from `specs/001-opportunity-discovery-filters/quickstart.md` have **not been run yet** (no student sign-in was available). Their status is recorded as "Not run" in `docs/evidence/opportunity-discovery-filters/README.md` and must be completed before merge.
+- No screenshot yet: the page needs a signed-in student account, so screenshots will be added when the manual checks are run.
 
 ## Constitution review
 
@@ -31,6 +34,6 @@ F04 in `docs/mvp.md` requires skill and participation-mode filters, visible acti
 
 ## Recorded exception
 
-`npm run lint` cannot pass on `main`: the repository has no ESLint configuration and no `eslint` or `eslint-config-next` package, so `next lint` stops at an interactive setup prompt. This predates the feature. Follow-up issue: _link to be added when the issue is opened_ ("Add an ESLint configuration so `npm run lint` passes").
+`npm run lint` cannot pass on `main`: the repository has no ESLint configuration and no `eslint` or `eslint-config-next` package, so `next lint` stops at an interactive setup prompt. This predates the feature. Follow-up issue: [#27 Add an ESLint configuration so `npm run lint` passes](https://github.com/Aadityathecoder/VoluForge/issues/27).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
