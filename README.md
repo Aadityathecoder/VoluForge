@@ -92,6 +92,14 @@ npm run build
 
 The production build passed locally on September 18, 2026. This confirms compilation; it does not confirm that every prototype or planned MVP flow is connected to a live backend.
 
+To run the website unit tests (Node.js 22.18 or later, no Supabase project needed):
+
+```bash
+npm test
+```
+
+The tests live in `tests/unit/` and use Node's built-in test runner, so they need no extra packages.
+
 ## Website API layer
 
 See [endpoint reference and sequential HTTP/SQL verification](docs/api-layer.md). Run the website server only; no Expo server is needed. Full Supabase HTTP testing remains pending private connection configuration.

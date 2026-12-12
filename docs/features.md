@@ -130,6 +130,12 @@ This document defines the behavior planned for the VoluForge MVP. It is a produc
 - Each supported filter changes the returned set correctly and can be cleared.
 - A student cannot discover a draft opportunity by guessing its URL.
 
+### Implementation status
+
+- **Website (built):** the student list at `/opportunities` filters by keyword, cause, skill and remote or in-person mode. It shows each active filter with a remove link and a **Reset all** link, keeps the filters in the page address, shows an empty state that explains how to broaden the search, and shows an error with **Try again** instead of an empty list when loading fails. Rules live in `lib/opportunityFilters.ts` and are covered by `npm test`. See [the feature spec](../specs/001-opportunity-discovery-filters/spec.md) and [manual-check evidence](evidence/opportunity-discovery-filters/README.md).
+- **Expo app (gap):** the app offers keyword, cause and a **Remote only** switch, but no skill filter and no in-person choice yet.
+- **Not built yet:** disabling the application form when an opportunity closes while its detail page is open.
+
 ## F05 — Applications and decisions
 
 **Feature ID:** F05
